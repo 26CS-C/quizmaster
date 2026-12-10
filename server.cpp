@@ -15,6 +15,7 @@
   #include <sys/socket.h>
   #include <netinet/in.h>
   #include <unistd.h>
+#include <signal.h>
   typedef int sock_t;
   #define CLOSE_SOCKET close
 #endif
