@@ -1,0 +1,50 @@
+1|Computer Science|1|Which symbol ends a statement in C++?|.|;|:|,|1
+2|Computer Science|1|Which header is needed for cout?|<fstream>|<string>|<iostream>|<ctime>|2
+3|Computer Science|1|Which data type stores whole numbers?|float|char|int|string|2
+4|Computer Science|1|Which operator is used for addition?|+|-|*|/|0
+5|Computer Science|2|Which loop runs at least once?|for|while|do-while|none|2
+6|Computer Science|2|What is the index of the first element of an array in C++?|1|0|-1|2|1
+7|Computer Science|2|Which header is needed for file handling?|<iostream>|<fstream>|<string>|<cmath>|1
+8|Computer Science|3|What does a pointer store?|A value|An address|A string|A function|1
+9|Computer Science|3|What does a struct allow you to do?|Repeat code|Group different data types under one name|Store only numbers|Print text|1
+10|Computer Science|3|What is the result of 7 / 2 when both are int in C++?|3.5|3|4|2|1
+11|General Knowledge|1|What is the capital of Pakistan?|Karachi|Lahore|Islamabad|Quetta|2
+12|General Knowledge|1|How many days are in a week?|5|6|7|8|2
+13|General Knowledge|1|Which planet do we live on?|Mars|Earth|Venus|Jupiter|1
+14|General Knowledge|1|How many months are in a year?|10|11|12|13|2
+15|General Knowledge|2|In which year did Pakistan come into being?|1945|1947|1950|1956|1
+16|General Knowledge|2|Which is the longest river in Pakistan?|Indus|Jhelum|Ravi|Chenab|0
+17|General Knowledge|2|Which is the largest ocean?|Atlantic|Indian|Pacific|Arctic|2
+18|General Knowledge|3|Which is the highest mountain in Pakistan?|Nanga Parbat|K2|Rakaposhi|Tirich Mir|1
+19|General Knowledge|3|How many provinces does Pakistan have?|3|4|5|6|1
+20|General Knowledge|3|Which gas do plants take in for photosynthesis?|Oxygen|Nitrogen|Carbon dioxide|Hydrogen|2
+21|Maths|1|What is 7 x 8?|54|56|58|64|1
+22|Maths|1|What is 100 / 4?|20|25|30|40|1
+23|Maths|1|What is 15 + 27?|32|42|52|47|1
+24|Maths|1|What is 9 x 9?|72|81|90|99|1
+25|Maths|2|What is the square root of 144?|10|12|14|16|1
+26|Maths|2|What is 15% of 200?|20|25|30|35|2
+27|Maths|2|What is 2 to the power 5?|16|25|32|64|2
+28|Maths|3|Solve 3x + 5 = 20. What is x?|3|4|5|6|2
+29|Maths|3|What is the area of a circle with radius 7 (use 22/7)?|44|154|132|49|1
+30|Maths|3|What is the next prime number after 13?|14|15|17|19|2
+31|Sports|1|How many players are on the field in a cricket team?|9|10|11|12|2
+32|Sports|1|Which sport is played at Wimbledon?|Football|Cricket|Tennis|Hockey|2
+33|Sports|1|How many stumps are used in cricket?|2|3|4|5|1
+34|Sports|1|Which sport is played with a shuttlecock?|Tennis|Badminton|Squash|Golf|1
+35|Sports|2|How many overs does each side bat in a T20 match?|10|20|40|50|1
+36|Sports|2|Which country won the 1992 Cricket World Cup?|India|Australia|Pakistan|England|2
+37|Sports|2|Where were the first modern Olympic Games held in 1896?|Paris|Athens|London|Rome|1
+38|Sports|3|Who captained Pakistan in the 1992 World Cup win?|Wasim Akram|Javed Miandad|Imran Khan|Inzamam-ul-Haq|2
+39|Sports|3|How often is the FIFA World Cup held?|Every 2 years|Every 3 years|Every 4 years|Every 5 years|2
+40|Sports|3|How many rings are on the Olympic flag?|4|5|6|7|1
+41|Islamiat|1|How many pillars of Islam are there?|3|4|5|6|2
+42|Islamiat|1|Which is the first month of the Islamic calendar?|Ramadan|Muharram|Rajab|Safar|1
+43|Islamiat|1|Which is the holy book of Muslims?|Torah|Injeel|Quran|Zabur|2
+44|Islamiat|1|How many daily prayers are obligatory?|3|4|5|6|2
+45|Islamiat|2|Which is the month of fasting?|Shaban|Ramadan|Rajab|Shawwal|1
+46|Islamiat|2|In which city was Prophet Muhammad (PBUH) born?|Madinah|Makkah|Taif|Jerusalem|1
+47|Islamiat|2|Towards which place do Muslims face in prayer?|Masjid-e-Nabawi|Kaaba|Al-Aqsa|Karbala|1
+48|Islamiat|3|How many Surahs are in the Quran?|110|114|120|124|1
+49|Islamiat|3|Which Surah is called the opening of the Quran?|Al-Baqarah|Al-Ikhlas|Al-Fatiha|An-Nas|2
+50|Islamiat|3|In which year (CE) did the Hijrah to Madinah take place?|610|622|632|570|1

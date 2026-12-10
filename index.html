@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuizMaster</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c1b3a;--paper:#f1effb;--card:#fff;--brand:#4f3fd1;--amber:#f5a524;--good:#16a37f;--bad:#e5484d;--muted:#6b6a86;--line:#dcd8f0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--ink);color:#fff}
+header h1{margin:0;font-size:1.35rem;font-weight:800;letter-spacing:-.01em}
+#who{display:flex;gap:12px;align-items:center;font-size:.95rem}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+h2{font-size:1.6rem;margin:.2em 0 .6em;font-weight:800;letter-spacing:-.01em}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--brand);color:#fff;font-weight:600}
+button.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);margin:4px 0 12px}
+label{font-weight:600;font-size:.95rem}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1}
+.note{min-height:1.4em;font-weight:600;margin:6px 0}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--paper);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.4rem}
+.stat span{font-size:.82rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.hud{display:flex;justify-content:space-between;color:var(--muted);font-weight:600}
+.timer{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin:10px 0 4px}
+#bar{height:100%;width:100%;background:var(--amber)}
+#time{font-size:2.4rem;font-weight:800;color:var(--amber);line-height:1}
+#qText{font-size:1.35rem;font-weight:600;margin:14px 0}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1.5px solid var(--line);margin-bottom:10px;padding:14px}
+.opt.right{background:var(--good);color:#fff;border-color:var(--good)}
+.opt.wrong{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.gone{visibility:hidden}
+.life{display:flex;gap:8px;margin-top:6px}
+.life button{flex:1;background:var(--ink)}
+#fb{font-weight:600;min-height:1.5em;margin:8px 0}
+.big{font-size:3.2rem;font-weight:800;line-height:1;color:var(--brand)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.qrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.qrow span{flex:1}
+.qrow button{padding:5px 10px;font-size:.85rem}
+.tabs{display:flex;gap:16px;margin-bottom:12px}
+.tabs button{background:none;color:var(--muted);padding:6px 0;border-radius:0;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-color:var(--brand)}
+@keyframes pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-50px);opacity:0}}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.shake{animation:shake .35s}
+#bar.low{background:var(--bad)}
+.float{position:absolute;font-weight:800;font-size:1.7rem;color:var(--good);animation:rise .9s forwards;pointer-events:none}
+#lvlup{position:fixed;inset:0;z-index:10;background:rgba(28,27,58,.9);color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#lvlup h2{font-size:3.4rem;margin:0;color:var(--amber);animation:pop .6s}
+#lvlup p{font-size:1.3rem;margin:0 0 14px}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:11;animation:fall linear forwards}
+.xpbar{height:10px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:14px}
+#xpFill{height:100%;width:0;background:var(--brand);transition:width .8s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>QuizMaster</h1>
+  <div style="display:flex;gap:12px;align-items:center"><button id="mute" class="ghost" style="color:#fff;border-color:#fff;padding:6px 10px" onclick="toggleMute()">Sound on</button><div id="who" hidden><span id="whoName"></span><button class="ghost" style="color:#fff;border-color:#fff" onclick="logout()">Log out</button></div></div>
+</header>
+<main>
+
+<section id="auth">
+  <h2>Play, level up, top the board</h2>
+  <div class="card">
+    <div class="tabs"><button id="tLogin" class="on" onclick="authTab('login')">Log in</button><button id="tReg" onclick="authTab('register')">Register</button></div>
+    <label for="u">Username</label><input id="u" autocomplete="username" maxlength="15">
+    <label for="p">Password</label><input id="p" type="password" autocomplete="current-password" maxlength="15">
+    <button id="authBtn" onclick="doAuth()">Log in</button>
+    <div id="authMsg" class="note"></div>
+  </div>
+  <button class="ghost" onclick="openAdmin()">Admin panel</button>
+</section>
+
+<section id="home" hidden>
+  <h2 id="hello"></h2>
+  <div class="card"><div class="stats" id="stats"></div><div class="xpbar"><div id="xpFill"></div></div><div id="xpText" class="note" style="color:var(--muted)"></div></div>
+  <div class="row">
+    <button onclick="openSetup()">Play a quiz</button>
+    <button class="ghost" onclick="openBoard()">Leaderboard</button>
+  </div>
+</section>
+
+<section id="setup" hidden>
+  <h2>Choose a category and level</h2>
+  <div class="card">
+    <label>Category</label><div class="chips" id="cats"></div>
+    <label>Level</label><div class="chips" id="lvls"></div>
+    <button id="startBtn" onclick="startGame()" disabled>Start quiz</button>
+    <div id="setupMsg" class="note"></div>
+  </div>
+  <button class="ghost" onclick="loadHome()">Back</button>
+</section>
+
+<section id="quiz" hidden>
+  <div class="card" id="quizCard">
+    <div class="hud"><span id="qNo"></span><span>Score <b id="score">0</b> &nbsp; Streak <b id="streak">0</b></span></div>
+    <div class="timer"><div id="bar"></div></div>
+    <div id="time"></div>
+    <div id="qText"></div>
+    <div id="opts"></div>
+    <div id="fb"></div>
+    <button id="next" hidden onclick="nextQ()">Next question</button>
+    <div class="life">
+      <button id="l50" onclick="fifty()">50/50</button>
+      <button id="lSkip" onclick="skipQ()">Skip</button>
+      <button id="lTime" onclick="moreTime()">+10 sec</button>
+    </div>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <h2>Quiz complete</h2>
+  <div class="card">
+    <div class="big" id="rScore"></div>
+    <p id="rLine"></p>
+    <div id="rNotes"></div>
+  </div>
+  <div class="row"><button onclick="openSetup()">Play again</button><button class="ghost" onclick="loadHome()">Home</button></div>
+</section>
+
+<section id="board" hidden>
+  <h2>Leaderboard</h2>
+  <div class="card">
+    <select id="boardSel" onchange="loadBoard()"></select>
+    <table><tbody id="boardRows"></tbody></table>
+  </div>
+  <button class="ghost" onclick="backFromBoard()">Back</button>
+</section>
+
+<section id="admin" hidden>
+  <h2>Admin panel</h2>
+  <div class="card" id="adminGate">
+    <label for="ap">Admin password</label><input id="ap" type="password">
+    <button onclick="adminEnter()">Enter</button>
+    <div id="adminMsg" class="note"></div>
+  </div>
+  <div id="adminBody" hidden>
+    <div class="card">
+      <h3 id="formTitle" style="margin-top:0">Add a question</h3>
+      <div class="row"><div><label>Category</label><select id="fCat"></select></div><div><label>Level</label><select id="fLvl"></select></div></div>
+      <label>Question</label><input id="fText">
+      <label>Option 1</label><input id="o1"><label>Option 2</label><input id="o2">
+      <label>Option 3</label><input id="o3"><label>Option 4</label><input id="o4">
+      <label>Correct option</label><select id="fCor"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      <div class="row"><button onclick="saveQ()">Save question</button><button class="ghost" onclick="resetForm()">Clear form</button></div>
+      <div id="formMsg" class="note"></div>
+    </div>
+    <div class="card"><div id="qList"></div></div>
+  </div>
+  <button class="ghost" onclick="leaveAdmin()">Back</button>
+</section>
+
+</main>
+<div id="lvlup" hidden><h2 id="luTitle"></h2><p id="luSub"></p><button onclick="closeLevelUp()">Continue</button></div>
+<script>
+const $ = id => document.getElementById(id);
+let token = '', user = '', info = null, profile = null, game = null, adminPass = '', editId = 0, mode = 'login', sel = {cat: null, level: 0};
+const screens = ['auth','home','setup','quiz','result','board','admin'];
+
+function show(name) {
+  screens.forEach(s => $(s).hidden = (s !== name));
+  $('who').hidden = !token;
+  window.scrollTo(0, 0);
+}
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function say(id, text, good) { const e = $(id); e.textContent = text; e.className = 'note ' + (good ? 'good' : 'bad'); }
+
+async function api(path, data) {
+  try {
+    const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: new URLSearchParams(data || {})});
+    const j = await r.json();
+    if (!j.ok && /login again/i.test(j.message || '')) { logout(); say('authMsg', j.message, false); }
+    return j;
+  } catch (e) {
+    return {ok: false, message: 'Cannot reach the server. Is QuizMaster_Web running?'};
+  }
+}
+
+/* ---------- login / register ---------- */
+function authTab(m) {
+  mode = m;
+  $('tLogin').className = m === 'login' ? 'on' : '';
+  $('tReg').className = m === 'register' ? 'on' : '';
+  $('authBtn').textContent = m === 'login' ? 'Log in' : 'Create account';
+  $('authMsg').textContent = '';
+}
+async function doAuth() {
+  const j = await api('/api/' + mode, {username: $('u').value.trim(), password: $('p').value});
+  if (!j.ok) return say('authMsg', j.message, false);
+  if (mode === 'register') { authTab('login'); return say('authMsg', j.message, true); }
+  token = j.token; user = j.username; $('p').value = '';
+  $('whoName').textContent = user;
+  loadHome();
+}
+function logout() {
+  token = ''; user = ''; game && clearInterval(game.timer); game = null;
+  show('auth');
+}
+
+/* ---------- home ---------- */
+async function loadHome() {
+  if (!info) info = await api('/api/info');
+  const p = await api('/api/profile', {token});
+  if (!p.ok) return;
+  profile = p;
+  $('hello').textContent = 'Hi, ' + p.username;
+  const box = $('stats'); box.replaceChildren();
+  [['Games', p.totalGames], ['Best score', p.bestScore], ['Accuracy', p.accuracy + '%'],
+   ['XP', p.xp], ['Badge', p.badge], ['Unlocked', info.levels[p.unlockedLevel - 1]]].forEach(s => {
+    const d = el('div', 'stat'); d.appendChild(el('b', '', s[1])); d.appendChild(el('span', '', s[0])); box.appendChild(d);
+  });
+  const marks = [[0, 50, 'Bronze'], [50, 150, 'Silver'], [150, 300, 'Gold']];
+  const m = marks.find(x => p.xp < x[1]);
+  if (m) { $('xpFill').style.width = ((p.xp - m[0]) / (m[1] - m[0]) * 100) + '%'; $('xpText').textContent = (m[1] - p.xp) + ' XP to ' + m[2]; }
+  else { $('xpFill').style.width = '100%'; $('xpText').textContent = 'Gold badge reached'; }
+  show('home');
+}
+
+/* ---------- choose category and level ---------- */
+function openSetup() {
+  sel = {cat: null, level: 0};
+  const cats = $('cats'); cats.replaceChildren();
+  info.categories.forEach(c => {
+    const b = el('button', 'chip', c);
+    b.onclick = () => { sel.cat = c; mark(cats, b); check(); };
+    cats.appendChild(b);
+  });
+  const lv = $('lvls'); lv.replaceChildren();
+  info.levels.forEach((n, i) => {
+    const locked = (i + 1) > profile.unlockedLevel;
+    const b = el('button', 'chip', locked ? n + ' (locked)' : n);
+    b.disabled = locked;
+    b.onclick = () => { sel.level = i + 1; mark(lv, b); check(); };
+    lv.appendChild(b);
+  });
+  $('setupMsg').textContent = '';
+  check();
+  show('setup');
+}
+function mark(box, b) { box.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); }
+function check() { $('startBtn').disabled = !(sel.cat && sel.level); }
+
+/* ---------- the quiz ---------- */
+async function startGame() {
+  const j = await api('/api/start', {token, category: sel.cat, level: sel.level});
+  if (!j.ok) return say('setupMsg', j.message, false);
+  game = {qs: j.questions, i: 0, score: 0, streak: 0, used50: false, usedSkip: false, usedTime: false,
+          extra: false, limit: info.timeLimit, start: 0, answered: false, done: false, timer: null};
+  show('quiz');
+  showQ();
+}
+function showQ() {
+  const q = game.qs[game.i];
+  game.answered = false; game.extra = false; game.limit = info.timeLimit; game.start = Date.now();
+  $('qNo').textContent = 'Question ' + (game.i + 1) + ' of ' + game.qs.length;
+  $('score').textContent = game.score; $('streak').textContent = game.streak + (game.streak >= 3 ? ' 🔥' : '');
+  $('qText').textContent = q.text;
+  const box = $('opts'); box.replaceChildren();
+  q.options.forEach((t, k) => {
+    const b = el('button', 'opt', t); b.dataset.k = k; b.onclick = () => submit(k); box.appendChild(b);
+  });
+  $('fb').textContent = ''; $('next').hidden = true;
+  lifelines();
+  clearInterval(game.timer);
+  game.timer = setInterval(tick, 100);
+  tick();
+}
+function tick() {
+  const left = game.limit - (Date.now() - game.start) / 1000;
+  $('bar').style.width = Math.max(0, left / game.limit * 100) + '%';
+  $('time').textContent = Math.max(0, Math.ceil(left));
+  $('bar').classList.toggle('low', left <= 5);
+  const sec = Math.ceil(left);
+  if (sec !== game.lastSec) { game.lastSec = sec; if (sec <= 5 && sec > 0 && !game.answered) sfx.tick(); }
+  if (left <= 0 && !game.answered) submit(9);          // time is over
+}
+function lifelines() {
+  $('l50').disabled = game.used50 || game.answered;
+  $('lSkip').disabled = game.usedSkip || game.answered;
+  $('lTime').disabled = game.usedTime || game.answered;
+}
+async function submit(choice) {
+  if (game.answered) return;
+  game.answered = true; clearInterval(game.timer); lifelines();
+  const secs = (choice === 9) ? game.limit + 1 : (Date.now() - game.start) / 1000;
+  const j = await api('/api/answer', {token, choice, seconds: secs, extra: game.extra ? 1 : 0});
+  if (!j.ok) return say('fb', j.message, false);
+  game.score = j.score; game.streak = j.streak; game.done = j.done;
+  $('score').textContent = j.score; $('streak').textContent = j.streak;
+  document.querySelectorAll('.opt').forEach(b => {
+    b.disabled = true;
+    const k = +b.dataset.k;
+    if (k === j.correctIndex) b.classList.add('right');
+    else if (k === choice) b.classList.add('wrong');
+  });
+  const fb = $('fb');
+  if (j.skipped) { fb.textContent = 'Skipped. No marks, streak stays.'; fb.className = ''; }
+  else if (j.correct) { fb.textContent = 'Correct! +' + j.points + ' marks'; fb.className = 'good'; }
+  else { fb.textContent = j.timeUp ? "Time's up!" : 'Wrong answer.'; fb.className = 'bad'; }
+  $('streak').textContent = j.streak + (j.streak >= 3 ? ' 🔥' : '');
+  if (j.correct) { sfx.good(); popPoints(j.points); }
+  else if (!j.skipped) { sfx.bad(); const c = $('quizCard'); c.classList.add('shake'); setTimeout(() => c.classList.remove('shake'), 400); }
+  $('next').textContent = j.done ? 'See results' : 'Next question';
+  $('next').hidden = false;
+}
+function nextQ() { if (game.done) finish(); else { game.i++; showQ(); } }
+async function fifty() {
+  if (game.used50 || game.answered) return;
+  const j = await api('/api/fifty', {token});
+  if (!j.ok) return say('fb', j.message, false);
+  game.used50 = true;
+  document.querySelectorAll('.opt').forEach(b => { if (!j.keep.includes(+b.dataset.k)) b.classList.add('gone'); });
+  lifelines();
+}
+function skipQ() { if (game.usedSkip || game.answered) return; game.usedSkip = true; submit(-1); }
+function moreTime() {
+  if (game.usedTime || game.answered) return;
+  game.usedTime = true; game.extra = true; game.limit += info.extraTime; lifelines();
+}
+
+/* ---------- result ---------- */
+async function finish() {
+  const j = await api('/api/finish', {token});
+  if (!j.ok) return say('fb', j.message, false);
+  $('rScore').textContent = j.score + ' marks';
+  $('rLine').textContent = j.correct + ' correct out of ' + j.answered + ' answered. Total XP: ' + j.xp + ' (' + j.badge + ')';
+  const n = $('rNotes'); n.replaceChildren();
+  if (j.newBadge) n.appendChild(el('div', 'note good', 'New badge earned: ' + j.badge));
+  if (j.levelUnlocked) n.appendChild(el('div', 'note good', 'Level unlocked: ' + info.levels[j.unlockedLevel - 1]));
+  else if (j.score < 20 && sel.level < 3) n.appendChild(el('div', 'note bad', 'Score 20 or more to unlock the next level.'));
+  const p = await api('/api/profile', {token}); if (p.ok) profile = p;
+  show('result');
+  countUp($('rScore'), j.score, ' marks');
+  if (j.levelUnlocked) celebrate('Level up!', info.levels[j.unlockedLevel - 1] + ' level unlocked');
+  else if (j.newBadge) celebrate('New badge!', j.badge + ' badge earned');
+}
+
+/* ---------- leaderboard ---------- */
+let boardFrom = 'home';
+function openBoard(from) {
+  boardFrom = from || 'home';
+  const s = $('boardSel'); s.replaceChildren();
+  const all = el('option', '', 'Overall'); all.value = 'all'; s.appendChild(all);
+  info.categories.forEach(c => { const o = el('option', '', c); o.value = c; s.appendChild(o); });
+  show('board'); loadBoard();
+}
+function backFromBoard() { token ? loadHome() : show('auth'); }
+async function loadBoard() {
+  const v = $('boardSel').value;
+  const j = v === 'all' ? await api('/api/leaderboard') : await api('/api/catboard', {category: v});
+  const body = $('boardRows'); body.replaceChildren();
+  if (!j.ok || !j.players.length) {
+    const tr = el('tr'); const td = el('td', '', 'No games here yet. Play one to take rank 1.'); td.colSpan = 4; tr.appendChild(td); body.appendChild(tr); return;
+  }
+  j.players.forEach(p => {
+    const tr = el('tr');
+    [p.rank, p.username, p.best + ' pts', p.badge || ''].forEach(t => tr.appendChild(el('td', '', t)));
+    body.appendChild(tr);
+  });
+}
+
+/* ---------- admin ---------- */
+async function openAdmin() {
+  if (!info) info = await api('/api/info');
+  if (!info.ok) return say('authMsg', info.message, false);
+  const c = $('fCat'); c.replaceChildren();
+  info.categories.forEach(x => c.appendChild(el('option', '', x)));
+  const l = $('fLvl'); l.replaceChildren();
+  info.levels.forEach((x, i) => { const o = el('option', '', x); o.value = i + 1; l.appendChild(o); });
+  $('adminGate').hidden = false; $('adminBody').hidden = true; $('ap').value = ''; $('adminMsg').textContent = '';
+  resetForm();
+  show('admin');
+}
+async function adminEnter() {
+  const j = await api('/api/admin/check', {password: $('ap').value});
+  if (!j.ok) return say('adminMsg', j.message, false);
+  adminPass = $('ap').value;
+  $('adminGate').hidden = true; $('adminBody').hidden = false;
+  loadList();
+}
+async function loadList() {
+  const j = await api('/api/admin/list', {password: adminPass});
+  const box = $('qList'); box.replaceChildren();
+  if (!j.ok) return;
+  box.appendChild(el('b', '', j.questions.length + ' questions'));
+  j.questions.forEach(q => {
+    const r = el('div', 'qrow');
+    r.appendChild(el('span', '', '#' + q.id + ' ' + q.category + ', ' + info.levels[q.level - 1] + ': ' + q.text));
+    const e = el('button', 'ghost', 'Edit'); e.onclick = () => editQ(q);
+    const d = el('button', '', 'Delete'); d.onclick = () => delQ(q.id);
+    r.appendChild(e); r.appendChild(d); box.appendChild(r);
+  });
+}
+function editQ(q) {
+  editId = q.id;
+  $('fCat').value = q.category; $('fLvl').value = q.level; $('fText').value = q.text;
+  q.options.forEach((t, i) => $('o' + (i + 1)).value = t);
+  $('fCor').value = q.correct + 1;
+  $('formTitle').textContent = 'Edit question #' + q.id;
+  window.scrollTo(0, 0);
+}
+function resetForm() {
+  editId = 0; $('formTitle').textContent = 'Add a question';
+  ['fText', 'o1', 'o2', 'o3', 'o4'].forEach(i => $(i).value = '');
+  $('fCor').value = '1'; $('formMsg').textContent = '';
+}
+async function saveQ() {
+  const data = {password: adminPass, category: $('fCat').value, level: $('fLvl').value, text: $('fText').value,
+                o1: $('o1').value, o2: $('o2').value, o3: $('o3').value, o4: $('o4').value, correct: $('fCor').value};
+  if (editId) data.id = editId;
+  const j = await api(editId ? '/api/admin/edit' : '/api/admin/add', data);
+  say('formMsg', j.message, j.ok);
+  if (j.ok) { resetForm(); say('formMsg', j.message, true); loadList(); }
+}
+async function delQ(id) {
+  if (!confirm('Delete question #' + id + '?')) return;
+  const j = await api('/api/admin/delete', {password: adminPass, id});
+  say('formMsg', j.message, j.ok);
+  loadList();
+}
+function leaveAdmin() { adminPass = ''; token ? loadHome() : show('auth'); }
+
+/* ---------- sound and effects ---------- */
+let muted = false, ac = null;
+function tone(f, d, type, t0, vol) {
+  if (muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (t0 || 0);
+    o.type = type || 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch (e) {}
+}
+const sfx = {
+  good() { tone(660, .12, 'sine', 0); tone(880, .18, 'sine', .1); },
+  bad() { tone(170, .3, 'sawtooth', 0, .1); },
+  tick() { tone(900, .05, 'square', 0, .04); },
+  up() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', i * .13)); }
+};
+function toggleMute() {
+  muted = !muted; $('mute').textContent = muted ? 'Sound off' : 'Sound on';
+  try { localStorage.setItem('qm-mute', muted ? '1' : '0'); } catch (e) {}
+}
+function celebrate(title, sub) {
+  $('luTitle').textContent = title; $('luSub').textContent = sub; $('lvlup').hidden = false;
+  sfx.up(); confetti();
+}
+function closeLevelUp() { $('lvlup').hidden = true; }
+function confetti() {
+  const cols = ['#f5a524', '#4f3fd1', '#16a37f', '#e5484d', '#ffffff'];
+  for (let i = 0; i < 70; i++) {
+    const d = el('div', 'conf');
+    d.style.left = Math.random() * 100 + 'vw'; d.style.background = cols[i % 5];
+    d.style.animationDuration = (2 + Math.random() * 2) + 's'; d.style.animationDelay = (Math.random() * .6) + 's';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 5000);
+  }
+}
+function countUp(e, target, suffix) {
+  const t0 = performance.now();
+  (function step(t) {
+    const k = Math.min(1, (t - t0) / 700);
+    e.textContent = Math.round(target * k) + suffix;
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
+}
+function popPoints(p) {
+  const s = el('div', 'float', '+' + p); s.style.right = '24px'; s.style.top = '46px';
+  $('quizCard').appendChild(s); setTimeout(() => s.remove(), 1000);
+}
+
+/* ---------- start ---------- */
+(async function init() {
+  try { if (localStorage.getItem('qm-mute') === '1') { muted = true; $('mute').textContent = 'Sound off'; } } catch (e) {}
+  info = await api('/api/info');
+  if (!info.ok) say('authMsg', info.message, false);
+  show('auth');
+})();
+</script>
+</body>
+</html>
