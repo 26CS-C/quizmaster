@@ -8,4 +8,5 @@ COPY quizmaster.h server.cpp questions.cpp files.cpp rewards.cpp engine.cpp util
 RUN g++ -O2 -std=c++11 server.cpp questions.cpp files.cpp rewards.cpp engine.cpp utils.cpp -o quizserver
 
 COPY questions.txt index.html ./
+EXPOSE 8080
 CMD ["./quizserver"]
